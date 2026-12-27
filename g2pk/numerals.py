@@ -107,14 +107,12 @@ def convert_num(string):
     global BOUND_NOUNS
 
     # Bound Nouns
-    tokens = set(re.findall("([\d][\d,]*)([ㄱ-힣]+)/B", string))
-    for token in tokens:
-        num, bn = token
-        if bn in BOUND_NOUNS:
-            spelledout = process_num(num, sino=False)
-        else:
-            spelledout = process_num(num, sino=True)
-        string = string.replace(f"{num}{bn}/B", f"{spelledout}{bn}/B")
+    def spell_out(match):
+        num, bn = match.groups()
+        return process_num(num, sino=bn not in BOUND_NOUNS) + bn + "/B"
+
+    # Replace each number where it was matched, so that 1일 does not alter 31일.
+    string = re.sub(r"([\d][\d,]*)([ㄱ-힣]+)/B", spell_out, string)
 
     # digit by digit for remaining digits
     digits = "0123456789"
